@@ -30,6 +30,13 @@ Read README.md first, then ROADMAP.md for current status and what's next. This r
 - **jquery.ba-resize** (used elsewhere in MOD's UI) fires `resize` on elements and those bubble to `window`. Only react to real window resizes (`e.target === window`), or you re-lay out ~16 times a second.
 - **iOS < 13.4 can't run MOD 1.14 at all** (optional chaining in modgui.js/pedalboard.js). Old iPads are out.
 - **One MOD tab at a time:** mod-ui expects one browser client. A second tab (via the proxy or direct) can hang on "Loading pedalboard…".
+- **Phones (iPhone Safari): read docs/phones.md first.** In short:
+  - MOD's page unstyled after switching screens, or "A problem repeatedly occurred", is the tab crashing (memory) and Safari reloading it, not a CSS bug.
+  - Don't remove or switch the viewport tag on a phone: Safari keeps the old scale, and switching it crashed the tab.
+  - Keep large hidden things out of the layout while NHE's builder covers MOD's (its plugin strip, its canvas: `mod.coverBuilder`).
+  - iOS reports the old size just after a turn.
+  - `?nhe-debug` shows the phone's numbers on screen.
+  - Chrome's phone emulation reproduces none of this.
 
 ## Tests
 

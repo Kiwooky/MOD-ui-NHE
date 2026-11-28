@@ -276,82 +276,72 @@
         })
     }
 
-    // Full width on phones in landscape. MOD's page has no viewport tag, so a
-    // phone keeps it out of the notch areas (black bars at both sides). While
-    // an NHE screen shows, ask for viewport-fit=cover (its content keeps clear
-    // of the notch with env(safe-area-inset-*)); when none shows, MOD's page
-    // goes back to how it was. width=980 is the layout width phones use for a
-    // page without the tag, so MOD's layout doesn't change. Phones only: a
-    // tablet lays the page out at its window's width (1133 px and up on an
-    // iPad), so width=980 narrowed it, and Safari kept its scale until the
-    // next resize (black strip at the right). Tablets have no notch anyway.
-    var bleeders = {}
+    // Phones: NHE's own viewport tag, put in once at start (MOD's page has
+    // none) and never taken out again. Safari keeps the scale and edges a
+    // page had when its tag goes, so removing it (leaving a plugin's settings
+    // screen for the builder) left the builder zoomed in and run under the
+    // notch; it only fits the page again when the tag's content changes.
+    // width=980 is the layout width phones use for a page without the tag, so
+    // MOD's layout doesn't change. Phones only: a tablet lays the page out at
+    // its window's width (1133 px and up on an iPad), so width=980 narrowed it.
+    // A page with a viewport tag of its own is left alone.
+    //
+    // Full width on a phone sideways: the tag asks for viewport-fit=cover from
+    // the start, so the page runs under the notch (NHE's bars, builder and
+    // screens keep clear of it with env(safe-area-inset-*); MOD's own windows
+    // may sit a little under it). It used to ask only while an NHE screen
+    // showed (mod.fullBleed), but each switch had Safari lay out and redraw
+    // the whole page at a new scale at once, and on an iPhone that crashed the
+    // tab: Safari's reload then showed MOD's page unstyled. mod.fullBleed is
+    // kept (its callers say when they want the edges) but changes nothing now.
+    //
+    // A text field in NHE on a phone: the browser zooms in on it (MOD's 980 px
+    // page is shrunk to fit, so its text looks small) and, as MOD cancels
+    // every touch move, nobody can pinch back out again. While one has focus,
+    // the tag caps the scale at the one the page has now (maximum-scale:
+    // relative to the phone's own width); the cap goes when it lets go.
     var phone = Math.min(screen.width, screen.height) < 600
+    var bleeders = {}, held = false, cap = null
+    var tag = null
+    if (phone && document.head && !document.querySelector('meta[name=viewport]')) {
+        tag = document.createElement('meta')
+        tag.name = 'viewport'
+        tag.setAttribute('data-nhe', '')
+        tag.content = 'width=980, viewport-fit=cover'
+        document.head.appendChild(tag)
+    }
+    var writeTag = function (force) {
+        if (!tag) return
+        var c = 'width=980, viewport-fit=cover' + (held && cap ? ', maximum-scale=' + cap : '')
+        if (force && tag.content === c) tag.content = c + ' '      // the same again still has Safari fit the page anew
+        tag.content = c
+    }
+    var scaleNow = function () {
+        var landscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches
+        var device = landscape ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)
+        var s = device / (window.innerWidth || 980)
+        return s > 0 ? s.toFixed(4) : null
+    }
     mod.fullBleed = function (owner, on) {
         if (on) bleeders[owner] = true
         else delete bleeders[owner]
-        var want = phone && Object.keys(bleeders).length > 0
-        var meta = document.querySelector('meta[name=viewport][data-nhe]')
-        if (want && !meta && !document.querySelector('meta[name=viewport]')) {
-            meta = document.createElement('meta')
-            meta.name = 'viewport'
-            meta.setAttribute('data-nhe', '')
-            meta.content = 'width=980, viewport-fit=cover'
-            document.head.appendChild(meta)
-        } else if (!want && meta) {
-            meta.parentNode.removeChild(meta)
-        }
-        if (held) holdScale(true)
     }
-
-    // A text field in NHE on a phone: the browser zooms in on it (MOD's
-    // 980 px page is shrunk to fit, so its text looks small) and, as MOD
-    // cancels every touch move, nobody can pinch back out again. While one has
-    // focus, the viewport tag caps the scale at the one the page has now
-    // (maximum-scale: relative to the phone's own width); the cap goes when
-    // the field lets go. A page with a viewport tag of its own is left alone.
-    var held = false, holdBase = null
     var holdScale = function (on) {
-        var meta = document.querySelector('meta[name=viewport][data-nhe]')
-        if (!on) {
-            held = false
-            if (meta && holdBase !== null) {
-                if (holdBase === '') meta.parentNode.removeChild(meta)
-                else meta.content = holdBase
-            }
-            holdBase = null
-            return
-        }
-        if (!meta && document.querySelector('meta[name=viewport]')) return
-        var landscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches
-        var device = landscape ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)
-        var scale = device / (window.innerWidth || 980)
-        if (!(scale > 0)) return
-        if (!meta) {
-            meta = document.createElement('meta')
-            meta.name = 'viewport'
-            meta.setAttribute('data-nhe', '')
-            meta.content = 'width=980'
-            document.head.appendChild(meta)
-            holdBase = ''
-        } else if (!held || holdBase === null) holdBase = meta.content
-        else if (holdBase !== '') holdBase = meta.content.replace(/,\s*maximum-scale=[\d.]+/, '')
-        held = true
-        meta.content = (holdBase || 'width=980') + ', maximum-scale=' + scale.toFixed(4)
+        held = !!on
+        cap = on ? scaleNow() : null
+        writeTag(!on)
     }
-    // Turned while NHE's viewport tag is in: Safari can keep the scale it had
-    // the other way up (the page runs off the screen, or leaves a blank
-    // strip). Writing the tag again, once the turn has settled, has it fit
-    // the 980 px page to the new width; with a field held, at the new cap
-    if (phone) {
+    // Turned: Safari can keep the scale it had the other way up (the page
+    // runs off the screen, or leaves a blank strip). Writing the tag again,
+    // once the turn has settled, has it fit the page to the new width; with a
+    // field held, at the new cap
+    if (tag) {
         var refit = null
         window.addEventListener('orientationchange', function () {
             clearTimeout(refit)
             refit = setTimeout(function () {
-                var meta = document.querySelector('meta[name=viewport][data-nhe]')
-                if (!meta) return
-                if (held) holdScale(true)
-                else { var c = meta.content; meta.content = c + ' '; meta.content = c }
+                if (held) cap = scaleNow()
+                writeTag(true)
             }, 500)
         })
     }
@@ -1710,12 +1700,27 @@
         window.addEventListener('pointercancel', up)
     }
 
+    // NHE's builder over MOD's: MOD's zoom and CV buttons hidden, and its
+    // plugin strip (#plugins-library: index.html, one row of every installed
+    // plugin's picture, ~25,000 px wide with ~240 plugins) out of the layout
+    // altogether. NHE's + dialog has its own list. MOD hides and shows that
+    // strip as its windows open and close (a plugin's settings, the gallery,
+    // the live surface over it); laying out and drawing the row again each
+    // time crashed the tab on an iPhone (Safari's reload: MOD's page unstyled).
+    // MOD's canvas (#pedalboard-dashboard, every pedal's working GUI) hidden
+    // as well: NHE's builder covers it, but a browser still draws what's
+    // covered, and leaving the gallery (its GUIs move back) redrew all of it.
+    // visibility, not display: MOD still lays it out and measures it. The GUIs
+    // the gallery and the builder's live faces borrow move out of it, so they
+    // show as usual.
     mod.coverBuilder = function (on) {
         var style = document.getElementById('nhe-cover-builder')
         if (on && !style) {
             style = document.createElement('style')
             style.id = 'nhe-cover-builder'
-            style.textContent = '#zoom-controllers, #js-cv-addressing-toggle { visibility: hidden !important; }'
+            style.textContent = '#zoom-controllers, #js-cv-addressing-toggle { visibility: hidden !important; }' +
+                '#plugins-library { display: none !important; }' +
+                '#pedalboard-dashboard { visibility: hidden !important; }'
             document.head.appendChild(style)
         } else if (!on && style) style.parentNode.removeChild(style)
     }

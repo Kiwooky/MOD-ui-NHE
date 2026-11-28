@@ -8,7 +8,12 @@
  * scale, NHE's classes, zoom and bar sizes, and the viewport tag. It
  * updates on every resize and turn, and keeps the last few events, each
  * with the size it reported then (iOS reports the old size mid-turn).
- * Tap it to move it to the other corner. Off unless the URL asks for it.
+ * Also how this page came to be (a reload, a fresh load, Safari restoring
+ * it), how long ago, which stylesheets failed to arrive, and the last lines
+ * of the page before it (sessionStorage, so a reload that leaves MOD's page
+ * unstyled still shows what led up to it). Screens opening and closing are
+ * logged too. Tap it to move it to the other corner. Off unless the URL
+ * asks for it.
  */
 NHE.register('debug', function () {
     if (!/[?&]nhe-debug\b/.test(window.location.search)) return
@@ -23,7 +28,31 @@ NHE.register('debug', function () {
         box.style.left = right ? '4px' : ''
     })
 
-    var log = []
+    var KEY = 'nhe.debug-log'
+    var log = [], before = []
+    try { before = JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch (e) {}
+    var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(log)) } catch (e) {} }
+    var nav = (function () {
+        var p = window.performance, e = p && p.getEntriesByType && p.getEntriesByType('navigation')[0]
+        if (e && e.type) return e.type
+        var t = p && p.navigation && p.navigation.type
+        return t === 1 ? 'reload' : t === 2 ? 'back_forward' : t === 0 ? 'navigate' : '?'
+    })()
+    var loaded = Date.now()
+    var sheetsText = '', sheetsAt = 0
+    var sheets = function () {
+        if (Date.now() - sheetsAt < 5000 && sheetsText) return sheetsText
+        sheetsAt = Date.now()
+        return (sheetsText = sheetsNow())
+    }
+    var sheetsNow = function () {
+        var links = document.querySelectorAll('link[rel=stylesheet]'), bad = []
+        for (var i = 0; i < links.length; i++) {
+            // a sheet that arrived has .sheet (its rules aren't read: WebKit copies a sheet to give them out)
+            if (!links[i].sheet) bad.push((links[i].getAttribute('href') || '').replace(/\?.*$/, '').split('/').slice(-2).join('/'))
+        }
+        return links.length + ' css' + (bad.length ? ', missing: ' + bad.join(' ') : ', all in')
+    }
     var size = function () { return window.innerWidth + 'x' + window.innerHeight }
     var rect = function (sel) {
         var e = document.querySelector(sel)
@@ -51,13 +80,15 @@ NHE.register('debug', function () {
             'top ' + rect('.nhe-topbar') + ' [' + cls('.nhe-topbar') + ']',
             'bottom ' + rect('.nhe-bottombar') + ' [' + cls('.nhe-bottombar') + ']',
             'gallery ' + (pv && pv.offsetParent ? rect('#performance-view') : 'closed'),
-            'meta ' + (meta ? meta.content + (meta.hasAttribute('data-nhe') ? ' (nhe)' : '') : 'none')
-        ].concat(log).join('\n')
+            'meta ' + (meta ? meta.content + (meta.hasAttribute('data-nhe') ? ' (nhe)' : '') : 'none'),
+            'page ' + nav + ' ' + Math.round((Date.now() - loaded) / 1000) + 's ago  ' + sheets()
+        ].concat(log).concat(before.length ? ['-- before this page:'].concat(before.slice(0, 5)) : []).join('\n')
     }
     var note = function (what) {
         var t = new Date(), stamp = ('0' + t.getSeconds()).slice(-2) + '.' + ('00' + t.getMilliseconds()).slice(-3)
         log.unshift(stamp + ' ' + what + ' ' + size())
         log.length = Math.min(log.length, 8)
+        save()
         show()
     }
     window.addEventListener('resize', function (e) { if (e.target === window) note('resize') })
@@ -67,6 +98,21 @@ NHE.register('debug', function () {
         ;[100, 300, 600, 1000, 2000].forEach(function (ms) { setTimeout(function () { note('+' + ms) }, ms) })
     })
     if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { note('vv') })
-    setInterval(show, 1000)
+    // screens: a settings window, the gallery, the live surface, MOD's windows
+    // (their ids), and the viewport tag changing
+    var shown = {}
+    var watch = function () {
+        var list = { gallery: '#performance-view', live: '#nhe-live', settings: '.mod-settings.nhe-settings-on' }
+        Object.keys(list).forEach(function (k) {
+            var e = document.querySelector(list[k]), on = !!(e && e.offsetParent)
+            if (on !== !!shown[k]) { shown[k] = on; note(k + (on ? ' open' : ' closed')) }
+        })
+        var m = document.querySelector('meta[name=viewport]'), c = m ? m.content : 'none'
+        if (c !== shown.meta) { if (shown.meta !== undefined) note('meta ' + c.replace('width=980', '980').replace('viewport-fit=', '')); shown.meta = c }
+    }
+    setInterval(watch, 1000)
+    window.addEventListener('pagehide', function () { note('pagehide') })
+    note('load ' + nav)
+    setInterval(show, 2000)
     show()
 }, { early: true })
