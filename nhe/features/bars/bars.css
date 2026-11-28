@@ -316,6 +316,42 @@ body:has(#performance-view.performance-flipped) :is(#pedalboard-actions, #main-m
 :is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-tighter .nhe-meters__fill { background-size: 56px 100%; }
 :is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-tightest .nhe-meters__icon { display: none; }
 
+/* ---- a phone sideways (is-side, index.js layout) ----------------------------- */
+
+/* the screens in the bar: Constructor, Gallery view, Live surface, Library,
+   Banks; File manager and Store are in More. Gallery view only here */
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar:not(.is-side) .nhe-bottombar__screen--performance,
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side :is(.nhe-bottombar__screen--files, .nhe-bottombar__screen--store) { display: none !important; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-bottombar__screen--constructor { order: 1; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-bottombar__screen--performance { order: 2; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-bottombar__screen--live { order: 3; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-bottombar__screen--library { order: 4; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-bottombar__screen--banks { order: 5; }
+/* More: full screen between the two bars (45 px each, in the bars' own px:
+   they share a Screen size zoom), its rows in two columns */
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-menupanel--up {
+    position: fixed;
+    top: 45px;
+    bottom: 45px;
+    left: 0;
+    right: 0;
+    width: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 44px;
+    align-content: start;
+    column-gap: 32px;
+    row-gap: var(--nhe-space-8);
+    padding: var(--nhe-space-16) calc(32px + env(safe-area-inset-right, 0px)) var(--nhe-space-16) calc(32px + env(safe-area-inset-left, 0px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-radius: 0;
+    box-shadow: none;
+    touch-action: none;                   /* NHE.dragScroll scrolls it */
+}
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-menupanel--up .nhe-menupanel__item { height: 44px; font-size: 16px; gap: 16px; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-menupanel--up .nhe-menupanel__item svg { width: 30px; height: 30px; }
+
 /* ---- the gallery view on a phone (is-gallery, index.js renderGallery) -------- */
 
 /* Flip, Hide (top) and Exit (bottom left): only there */

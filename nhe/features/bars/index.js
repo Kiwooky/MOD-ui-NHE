@@ -262,8 +262,15 @@ NHE.register('bars', function (mod) {
     var bLive = live ? btn('nhe-menus__btn nhe-bottombar__screen', I.star, 'Live surface', 'Live surface').appendTo(nav).on('click', function () { live.open() }) : $()
     if (live) live.onToggle(function () { renderMenus() })
     NAV.forEach(function (n) {
-        navBtns[n[0]] = btn('nhe-menus__btn nhe-bottombar__screen', n[1], n[2], n[2]).appendTo(nav).on('click', function () { closeLive(); mod.menuAction(n[0]) })
+        navBtns[n[0]] = btn('nhe-menus__btn nhe-bottombar__screen nhe-bottombar__screen--' + n[0], n[1], n[2], n[2]).appendTo(nav).on('click', function () { closeLive(); mod.menuAction(n[0]) })
     })
+    // Sideways on a phone (is-side, layout): Constructor, Gallery view, Live
+    // surface, Library, Banks here (bars.css orders them); File manager and
+    // Store move into More, which runs full screen between the bars in two
+    // columns, its icon the ellipsis
+    var bGallery = btn('nhe-menus__btn nhe-bottombar__screen nhe-bottombar__screen--performance', I.gallery, 'Gallery view', 'Gallery view').appendTo(nav)
+        .on('click', function () { closeLive(); mod.menuAction('performance') })
+    bLive.addClass('nhe-bottombar__screen--live')
 
     // The gallery view on a phone (NHE.phone; MOD's gallery icon selected: it
     // shows, nothing over it). Exit goes back to the builder, as Menu →
@@ -318,7 +325,8 @@ NHE.register('bars', function (mod) {
         nheSettings,
         // with NHE's builder it's the gallery icon beside a zoomed-in pedal's gear
         // instead; a phone sideways keeps it here too (its upright Menu has it)
-        { id: 'performance', icon: I.gallery, label: 'Gallery view', only: function () { return !NHE.builder || NHE.builder.current() !== 'nhe' || (NHE.phone && NHE.phone()) } },
+        // (sideways on a phone it's in the bar itself)
+        { id: 'performance', icon: I.gallery, label: 'Gallery view', only: function () { return (!NHE.builder || NHE.builder.current() !== 'nhe') && !top.hasClass('is-side') } },
         { id: 'report', icon: M.report, label: 'Report a problem' },
         { id: 'devices', icon: I.device, label: 'Devices' },
         { id: 'settings', icon: I.cpu, label: 'System settings' },
@@ -326,10 +334,15 @@ NHE.register('bars', function (mod) {
     ]
     // these show a screen or the builder: the live surface makes way
     var SCREENS = { constructor: true, store: true, library: true, banks: true, files: true, cv: true, performance: true }
+    // sideways on a phone, the screens that don't fit in the bar, at the top of More
+    var SIDE_SCREENS = [
+        { id: 'files', icon: M.filemanager, label: 'File manager' },
+        { id: 'store', icon: M.store, label: 'Plug-in store' }
+    ]
     // the bottom bar's screens, at the top of More while the gallery shows sideways on a phone
     var GALLERY_SCREENS = [
-        { id: 'live', icon: I.star, label: 'Live surface', run: function () { if (live) live.open() } },
         { id: 'constructor', icon: M.constructor, label: 'Constructor' },
+        { id: 'live', icon: I.star, label: 'Live surface', run: function () { if (live) live.open() } },
         { id: 'library', icon: M.library, label: 'Library' },
         { id: 'banks', icon: M.banks, label: 'Banks' },
         { id: 'files', icon: M.filemanager, label: 'File manager' },
@@ -349,7 +362,10 @@ NHE.register('bars', function (mod) {
         // over MOD's screens (Library, Banks, ...: z-index 1000) while it's open
         bottom.parent().addClass('nhe-raised')
         more = $('<div class="nhe-menupanel nhe-menupanel--up" role="menu">').attr('aria-label', 'More').appendTo(bottom)
-        menuRows(more, top.hasClass('is-gallery') ? GALLERY_SCREENS.concat(MORE) : MORE, closeMore)
+        var list = top.hasClass('is-gallery') ? GALLERY_SCREENS.concat(MORE)
+            : top.hasClass('is-side') ? SIDE_SCREENS.concat(MORE) : MORE
+        menuRows(more, list, closeMore)
+        if (top.hasClass('is-side') && NHE.dragScroll) NHE.dragScroll(more[0])     // full screen: MOD blocks touch scrolling
     }
     // a menu's rows, each when MOD shows its item: the current screen (or CV
     // ports while on, a bypass while bypassed) lit, an update orange
@@ -447,6 +463,12 @@ NHE.register('bars', function (mod) {
         var ph = nhe && NHE.upright && NHE.upright()
         var s = nhe && !ph && NHE.uiScale ? NHE.uiScale() : 1
         top.add(bottom).toggleClass('is-phone', !!ph).toggleClass('is-scaled', s > 1)
+        var side = nhe && !ph && !!(NHE.phone && NHE.phone())
+        if (side !== top.hasClass('is-side')) {
+            top.add(bottom).toggleClass('is-side', side)
+            bMenu.html(side ? M.menu : M.sliders)
+            closeMore()
+        }
         var z = ph ? window.innerWidth / 390 : s, root = document.documentElement.style
         root.setProperty('--nhe-bar-zoom', z)
         bottom.removeClass(TIGHT.join(' '))
@@ -494,6 +516,8 @@ NHE.register('bars', function (mod) {
         bSave.add(pSave).toggleClass('is-modified', !!save.modified)
         var liveOn = !!live && live.isOpen()
         bLive.toggleClass('is-selected', liveOn)
+        var gal = mod.menuItem('performance')
+        bGallery.toggleClass('is-selected', !!gal.selected && !liveOn).toggleClass('is-greyed', !!gal.greyed)
         NAV.forEach(function (n) {
             var it = mod.menuItem(n[0]), b = navBtns[n[0]]
             b.toggle(!!it.shown).toggleClass('is-selected', !!it.selected && !liveOn).toggleClass('is-greyed', !!it.greyed)
@@ -513,7 +537,6 @@ NHE.register('bars', function (mod) {
         if (g === top.hasClass('is-gallery') && html.classList.contains('nhe-gallery-bars') === g) return
         top.add(bottom).toggleClass('is-gallery', g)
         html.classList.toggle('nhe-gallery-bars', g)
-        bMenu.html(g ? M.menu : M.sliders)
         pNew.html((g ? I.exit : I.sparkle) + '<span></span>').attr({ title: g ? 'Exit the gallery view' : 'New pedalboard', 'aria-label': g ? 'Exit the gallery view' : 'New pedalboard' })
         pNew.find('span').text(g ? 'Exit' : 'New')
         closeMore()
