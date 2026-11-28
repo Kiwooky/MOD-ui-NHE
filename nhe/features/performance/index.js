@@ -6,6 +6,12 @@
  * The view itself is performance.js / performance.css (shared with the
  * performance-view branch of Kiwooky/mod-ui). NHE adds the back of a
  * flipped pedal: its settings screen (docs/performance-flip-spec.md).
+ *
+ * nhe.css (NHE's only, not shared) keeps the view clear of NHE's taller
+ * bars and, upright on a phone, puts Flip and Hide under the pedal. Sideways
+ * on a phone the bars carry Flip, Hide and Exit (features/bars), through:
+ *
+ *   NHE.gallery.isOpen()  .flip()  .hide()  .relayout()
  */
 NHE.register('performance', function (mod) {
     mod.guardPedalboard()
@@ -24,8 +30,7 @@ NHE.register('performance', function (mod) {
         view: view,
         trigger: trigger,
         exitTrigger: mod.constructorIcon(),
-        // back to the builder from the centred pedal: the puzzle, "Constructor view"
-        exitButton: { label: 'Constructor view', icon: NHE.icons.puzzle },
+        // no way out on the pedal itself: the bars have the screens (and, on a phone, Exit)
         // the back of a flipped pedal is NHE's settings screen (the settings
         // feature); without it, the view shows MOD's settings panel there
         renderBack: function (instance, container, api) {
@@ -49,4 +54,11 @@ NHE.register('performance', function (mod) {
             return r
         }
     })
+
+    NHE.gallery = {
+        isOpen: function () { return pv.isOpen() },
+        flip: function () { pv.flip() },
+        hide: function () { pv.hide() },
+        relayout: function () { pv.relayout() }
+    }
 })

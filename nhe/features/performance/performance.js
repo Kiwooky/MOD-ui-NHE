@@ -50,6 +50,7 @@ function PerformanceView(options) {
     var GAP         = 48  // px between pedals
     var PAD_Y       = 28  // px above and below the pedal
     var TOOLS_H     = 52  // px over it for Flip / Hide and the way out (44 tall, 8 apart): the track's padding-top in the CSS
+                          // (layout reads the track's padding, top and bottom, so a stylesheet can put them elsewhere)
     var POLL_MS     = 400
     var SETTLE_MS   = 140
     var STORAGE_KEY = 'mod-performance-view'
@@ -339,6 +340,11 @@ function PerformanceView(options) {
 
     this.isFlipped = function () { return !!flipped }
 
+    // lay out again now (a stylesheet moved Flip and Hide: the track's padding changed)
+    this.relayout = function () {
+        if (isOpen && layout(false) && active >= 0) scrollToIndex(active, false)
+    }
+
     // The pedal itself never moves: turning it would narrow it mid-flip and
     // make the carousel wobble. Only the back turns, in over the pedal and
     // away again.
@@ -397,7 +403,8 @@ function PerformanceView(options) {
 
     flipButton.click(function () { self.flip() })
 
-    hideButton.click(function () {
+    // the centred pedal out of the view (its Hide button)
+    this.hide = function () {
         var s = slides[active]
         if (!s || s.tile) return
         var pedals = slides.filter(function (x) { return !x.tile })
@@ -406,7 +413,8 @@ function PerformanceView(options) {
         var next = pedals[i + 1] || pedals[i - 1]
         saveHidden(hiddenList().concat([s.instance]))
         rebuild({ focus: next ? next.instance : TILE })
-    })
+    }
+    hideButton.click(function () { self.hide() })
 
     // ------------------------------------------------------------------
     // building and laying out the carousel
@@ -547,7 +555,10 @@ function PerformanceView(options) {
         }
         var stageW = stage[0].clientWidth
         var stageH = stage[0].clientHeight
-        var key = stageW + 'x' + stageH
+        var pad = window.getComputedStyle(track[0])
+        var toolsH = (parseFloat(pad.paddingTop) || 0) + (parseFloat(pad.paddingBottom) || 0)
+        if (!(toolsH >= 0)) toolsH = TOOLS_H
+        var key = stageW + 'x' + stageH + ':' + toolsH
         var remeasured = false
         slides.forEach(function (s) {
             if (!s.nw || !s.nh) remeasured = measure(s) || remeasured
@@ -557,7 +568,7 @@ function PerformanceView(options) {
         }
         lastStage = key
 
-        var availH = Math.max(40, stageH - PAD_Y * 2 - TOOLS_H)
+        var availH = Math.max(40, stageH - PAD_Y * 2 - toolsH)
         var availW = Math.max(40, stageW * 0.86)
         // the hidden tile: full height, a column of pedals, then more columns
         if (tile && slides.indexOf(tile) >= 0) {

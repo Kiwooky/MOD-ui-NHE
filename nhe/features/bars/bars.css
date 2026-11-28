@@ -316,6 +316,16 @@ body:has(#performance-view.performance-flipped) :is(#pedalboard-actions, #main-m
 :is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-tighter .nhe-meters__fill { background-size: 56px 100%; }
 :is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-tightest .nhe-meters__icon { display: none; }
 
+/* ---- the gallery view on a phone (is-gallery, index.js renderGallery) -------- */
+
+/* Flip, Hide (top) and Exit (bottom left): only there */
+:is(#pedalboard-actions, #main-menu) .nhe-menus__btn:is(.nhe-topbar__gallery, .nhe-bottombar__exit) { display: none; }
+/* sideways: Flip and Hide in New's place; Exit in place of the screens (they're in More) */
+:is(#pedalboard-actions, #main-menu) .nhe-topbar.is-gallery:not(.is-phone) .nhe-topbar__new { display: none !important; }
+:is(#pedalboard-actions, #main-menu) .nhe-topbar.is-gallery:not(.is-phone) .nhe-topbar__gallery { display: inline-flex; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-gallery:not(.is-phone) .nhe-bottombar__nav > :not(.nhe-bottombar__exit) { display: none !important; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-gallery:not(.is-phone) .nhe-bottombar__exit { display: inline-flex; }
+
 /* ---- a phone held upright (is-phone, index.js layout) ------------------------ */
 
 /* the design's 390 px across the screen: CSS zoom (sharp text); its sizes below

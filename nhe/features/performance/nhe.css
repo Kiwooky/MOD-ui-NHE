@@ -1,0 +1,44 @@
+/* SPDX-FileCopyrightText: 2026 New Horizon Electronics */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* NHE's own additions to the gallery view. performance.css is shared with
+   mod-ui's performance-view branch; this file isn't. */
+
+/* clear of NHE's bars where they're taller than MOD's (a phone upright, a
+   Screen size: features/bars sets --nhe-bars-top / -bottom) */
+body.nhe-menus-on #performance-view {
+    top: var(--nhe-bars-top, 45px);
+    bottom: var(--nhe-bars-bottom, 45px);
+}
+
+/* upright on a phone: Flip and Hide centred under the pedal, at the phone
+   bars' scale (--nhe-zoom is theirs there: the design's 390 px across). The
+   track's padding is their room (performance.js reads it) */
+html.nhe-phone-upright #performance-view .performance-track {
+    padding-top: 0;
+    padding-bottom: calc(80px * var(--nhe-zoom, 1));
+}
+html.nhe-phone-upright #performance-view .performance-tools {
+    top: 100%;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    gap: calc(16px * var(--nhe-zoom, 1));
+    margin-top: calc(24px * var(--nhe-zoom, 1));
+}
+html.nhe-phone-upright #performance-view :is(.performance-flip, .performance-hide) {
+    height: calc(48px * var(--nhe-zoom, 1));
+    padding: 0 calc(20px * var(--nhe-zoom, 1)) 0 calc(14px * var(--nhe-zoom, 1));
+    gap: calc(8px * var(--nhe-zoom, 1));
+    border-radius: calc(24px * var(--nhe-zoom, 1));
+    font-size: calc(14px * var(--nhe-zoom, 1));
+}
+html.nhe-phone-upright #performance-view :is(.performance-flip, .performance-hide) svg {
+    width: calc(28px * var(--nhe-zoom, 1));
+    height: calc(28px * var(--nhe-zoom, 1));
+}
+
+/* sideways on a phone with NHE's bars: Flip and Hide are in the top bar
+   (html.nhe-gallery-bars, features/bars), so none over the pedal */
+html.nhe-gallery-bars:not(.nhe-phone-upright) #performance-view .performance-track { padding-top: 0; padding-bottom: 0; }
+html.nhe-gallery-bars:not(.nhe-phone-upright) #performance-view .performance-tools { display: none; }

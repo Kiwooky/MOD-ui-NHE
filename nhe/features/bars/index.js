@@ -32,7 +32,13 @@ NHE.register('bars', function (mod) {
     $('<span class="nhe-topbar__logo">').css('background-image', 'url("' + mod.logoUrl() + '")').appendTo(top)
     var title = $('<span class="nhe-topbar__title">').appendTo(top)
     var acts = $('<div class="nhe-topbar__actions">').appendTo(top)
-    var bNew = btn('nhe-menus__btn nhe-menus__btn--label', I.sparkle, 'New', 'New pedalboard').appendTo(acts)
+    var bNew = btn('nhe-menus__btn nhe-menus__btn--label nhe-topbar__new', I.sparkle, 'New', 'New pedalboard').appendTo(acts)
+    // the gallery view sideways on a phone (is-gallery): Flip and Hide for the
+    // centred pedal here, in New's place (bars.css)
+    btn('nhe-menus__btn nhe-menus__btn--label nhe-topbar__gallery', I.flip, 'Flip', 'Flip the pedal: its settings are on the back').appendTo(acts)
+        .on('click', function () { closePanel(); if (NHE.gallery) NHE.gallery.flip() })
+    btn('nhe-menus__btn nhe-menus__btn--label nhe-topbar__gallery', I.eyeOff, 'Hide', 'Hide this pedal from the gallery view').appendTo(acts)
+        .on('click', function () { closePanel(); if (NHE.gallery) NHE.gallery.hide() })
     var bSnap = btn('nhe-menus__btn nhe-topbar__snap', M.snapshot, '', 'Snapshots').appendTo(acts)
     var bSave = btn('nhe-menus__btn nhe-topbar__save', M.save, '', 'Save').appendTo(acts)
     var bShare = btn('nhe-menus__btn', M.share, '', 'Share').appendTo(acts)
@@ -259,6 +265,16 @@ NHE.register('bars', function (mod) {
         navBtns[n[0]] = btn('nhe-menus__btn nhe-bottombar__screen', n[1], n[2], n[2]).appendTo(nav).on('click', function () { closeLive(); mod.menuAction(n[0]) })
     })
 
+    // The gallery view on a phone (NHE.phone; MOD's gallery icon selected: it
+    // shows, nothing over it). Exit goes back to the builder, as Menu →
+    // Constructor does: upright in New's place in the phone's bar, sideways
+    // at the bottom left in place of the screens, which move into the More
+    // menu (its icon the ellipsis then). Flip and Hide: the top bar sideways,
+    // under the pedal upright (features/performance/nhe.css)
+    var galleryOn = function () { return saved() === 'nhe' && !!(NHE.phone && NHE.phone()) && !!mod.menuItem('performance').selected }
+    var exitGallery = function () { closePanel(); closeMore(); closePhoneMenu(); closeLive(); mod.menuAction('constructor') }
+    var bExit = btn('nhe-menus__btn nhe-menus__btn--label nhe-bottombar__exit', I.exit, 'Exit', 'Exit the gallery view').prependTo(nav).on('click', function () { exitGallery() })
+
     var right = $('<div class="nhe-bottombar__right">').appendTo(bottom)
     var meters = $('<div class="nhe-meters" title="CPU and RAM">').appendTo(right)
     $('<span class="nhe-meters__icon">').html(I.meters).appendTo(meters)
@@ -310,6 +326,15 @@ NHE.register('bars', function (mod) {
     ]
     // these show a screen or the builder: the live surface makes way
     var SCREENS = { constructor: true, store: true, library: true, banks: true, files: true, cv: true, performance: true }
+    // the bottom bar's screens, at the top of More while the gallery shows sideways on a phone
+    var GALLERY_SCREENS = [
+        { id: 'live', icon: I.star, label: 'Live surface', run: function () { if (live) live.open() } },
+        { id: 'constructor', icon: M.constructor, label: 'Constructor' },
+        { id: 'library', icon: M.library, label: 'Library' },
+        { id: 'banks', icon: M.banks, label: 'Banks' },
+        { id: 'files', icon: M.filemanager, label: 'File manager' },
+        { id: 'store', icon: M.store, label: 'Plug-in store' }
+    ]
     var more = null
     var closeMore = function () {
         if (more) more.remove()
@@ -324,7 +349,7 @@ NHE.register('bars', function (mod) {
         // over MOD's screens (Library, Banks, ...: z-index 1000) while it's open
         bottom.parent().addClass('nhe-raised')
         more = $('<div class="nhe-menupanel nhe-menupanel--up" role="menu">').attr('aria-label', 'More').appendTo(bottom)
-        menuRows(more, MORE, closeMore)
+        menuRows(more, top.hasClass('is-gallery') ? GALLERY_SCREENS.concat(MORE) : MORE, closeMore)
     }
     // a menu's rows, each when MOD shows its item: the current screen (or CV
     // ports while on, a bypass while bypassed) lit, an update orange
@@ -353,7 +378,11 @@ NHE.register('bars', function (mod) {
     // five items, a label under each; the open one orange
     var pbar = $('<div class="nhe-phonebar">').appendTo(bottom)
     var pItem = function (icon, label, title) { return btn('nhe-menus__btn nhe-phonebar__item', icon, label, title).appendTo(pbar) }
-    pItem(I.sparkle, 'New', 'New pedalboard').on('click', function () { closePanel(); closePhoneMenu(); mod.menuAction('new') })
+    // New, or Exit while the gallery shows (renderMenus)
+    var pNew = pItem(I.sparkle, 'New', 'New pedalboard').on('click', function () {
+        if (top.hasClass('is-gallery')) { exitGallery(); return }
+        closePanel(); closePhoneMenu(); mod.menuAction('new')
+    })
     var pMeters = $('<div class="nhe-phonebar__item nhe-phonebar__meters" title="CPU and RAM">').html(I.meters + '<span><b class="is-cpu"></b> <b class="is-ram"></b></span>').appendTo(pbar)
     var pMenu = pItem(M.menu, 'Menu', 'Menu').on('click', function () { togglePhoneMenu() })
     var pPlay = pItem(M.play, '120bpm', 'Play').on('click', function () { mod.setRolling(!mod.rolling()); renderTransport() })
@@ -476,7 +505,20 @@ NHE.register('bars', function (mod) {
         })
         // an update waiting: a dot on the menu button
         bMenu.toggleClass('is-modified', !!mod.menuItem('update').available && deviceShows('update'))
+        renderGallery()
         layout()    // the open screen's name changes the bottom bar's width
+    }
+    var renderGallery = function () {
+        var g = galleryOn(), html = document.documentElement
+        if (g === top.hasClass('is-gallery') && html.classList.contains('nhe-gallery-bars') === g) return
+        top.add(bottom).toggleClass('is-gallery', g)
+        html.classList.toggle('nhe-gallery-bars', g)
+        bMenu.html(g ? M.menu : M.sliders)
+        pNew.html((g ? I.exit : I.sparkle) + '<span></span>').attr({ title: g ? 'Exit the gallery view' : 'New pedalboard', 'aria-label': g ? 'Exit the gallery view' : 'New pedalboard' })
+        pNew.find('span').text(g ? 'Exit' : 'New')
+        closeMore()
+        // Flip and Hide left the pedal (or came back): the gallery lays out again
+        if (NHE.gallery && NHE.gallery.relayout) NHE.gallery.relayout()
     }
     var pct = function (v) { return v == null || isNaN(v) ? null : Math.max(0, Math.min(100, v)) }
     var renderStats = function (st) {
@@ -514,7 +556,7 @@ NHE.register('bars', function (mod) {
         mod.coverMenus(on)
         $('body').toggleClass('nhe-menus-on', on)
         layout()
-        if (on) { renderMenus(); renderStats(); renderTempo(); renderChips() } else { closePanel(); closeMore(); closePhoneMenu() }
+        if (on) { renderMenus(); renderStats(); renderTempo(); renderChips() } else { closePanel(); closeMore(); closePhoneMenu(); renderGallery() }
     }
     NHE.menus = {
         current: saved,

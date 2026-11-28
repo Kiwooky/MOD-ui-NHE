@@ -49,6 +49,7 @@
             files: [
                 'components/icons.js',
                 'features/performance/performance.css',
+                'features/performance/nhe.css',
                 'features/performance/performance.js',
                 'features/performance/index.js'
             ]
