@@ -733,6 +733,22 @@
     })
     document.addEventListener('focusout', function () { setTimeout(function () { if (!typing()) { width = window.innerWidth; apply() } }, 400) })
     window.addEventListener('orientationchange', apply)
+    // Turning a phone: iOS sends orientationchange before the new size, and
+    // the resize after it can still carry the old one (the turn is animated),
+    // so screens laid out for the wrong way up: bars gone or in the wrong
+    // place. Every screen listens for window resizes (and skips one that
+    // doesn't change the size): send a few more as the turn settles
+    var settling = []
+    window.addEventListener('orientationchange', function () {
+        settling.forEach(clearTimeout)
+        settling = [150, 400, 800].map(function (ms) {
+            return setTimeout(function () {
+                var e
+                try { e = new Event('resize') } catch (x) { e = document.createEvent('Event'); e.initEvent('resize', false, false) }
+                window.dispatchEvent(e)
+            }, ms)
+        })
+    })
     NHE.isTextField = function (n) { return !!(n && n.matches && n.matches(FIELD)) }
 })();
 

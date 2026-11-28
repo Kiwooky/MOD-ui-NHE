@@ -339,6 +339,22 @@
         held = true
         meta.content = (holdBase || 'width=980') + ', maximum-scale=' + scale.toFixed(4)
     }
+    // Turned while NHE's viewport tag is in: Safari can keep the scale it had
+    // the other way up (the page runs off the screen, or leaves a blank
+    // strip). Writing the tag again, once the turn has settled, has it fit
+    // the 980 px page to the new width; with a field held, at the new cap
+    if (phone) {
+        var refit = null
+        window.addEventListener('orientationchange', function () {
+            clearTimeout(refit)
+            refit = setTimeout(function () {
+                var meta = document.querySelector('meta[name=viewport][data-nhe]')
+                if (!meta) return
+                if (held) holdScale(true)
+                else { var c = meta.content; meta.content = c + ' '; meta.content = c }
+            }, 500)
+        })
+    }
     if (phone) {
         document.addEventListener('focusin', function (e) {
             var t = e.target

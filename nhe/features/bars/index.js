@@ -300,8 +300,9 @@ NHE.register('bars', function (mod) {
         { id: 'cv', icon: M.cv, label: 'Manage CV ports' },
         { id: 'tempo', icon: M.tempo, label: 'Global tempo & sync', run: function () { openTempo() }, own: true },
         nheSettings,
-        // with NHE's builder it's the gallery icon beside a zoomed-in pedal's gear instead
-        { id: 'performance', icon: I.gallery, label: 'Gallery view', only: function () { return !NHE.builder || NHE.builder.current() !== 'nhe' } },
+        // with NHE's builder it's the gallery icon beside a zoomed-in pedal's gear
+        // instead; a phone sideways keeps it here too (its upright Menu has it)
+        { id: 'performance', icon: I.gallery, label: 'Gallery view', only: function () { return !NHE.builder || NHE.builder.current() !== 'nhe' || (NHE.phone && NHE.phone()) } },
         { id: 'report', icon: M.report, label: 'Report a problem' },
         { id: 'devices', icon: I.device, label: 'Devices' },
         { id: 'settings', icon: I.cpu, label: 'System settings' },
