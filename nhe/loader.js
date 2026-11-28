@@ -109,6 +109,11 @@
             ]
         },
         {
+            // a layout readout for phones and tablets, only with ?nhe-debug in the URL
+            id: 'debug',
+            files: ['features/debug/index.js']
+        },
+        {
             // NHE's builder over MOD's (SET → Builder); MOD's stays the default
             id: 'constructor',
             files: [
