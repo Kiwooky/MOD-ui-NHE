@@ -42,3 +42,12 @@ html.nhe-phone-upright #performance-view :is(.performance-flip, .performance-hid
    (html.nhe-gallery-bars, features/bars), so none over the pedal */
 html.nhe-gallery-bars:not(.nhe-phone-upright) #performance-view .performance-track { padding-top: 0; padding-bottom: 0; }
 html.nhe-gallery-bars:not(.nhe-phone-upright) #performance-view .performance-tools { display: none; }
+
+/* flipped to NHE's settings screen (nhe-back, index.js): the whole screen,
+   over both bars (MOD's #pedalboard-actions 8, #main-menu 10, the view 6);
+   the settings screen has its own system bar and EXIT */
+body #performance-view.performance-flipped.nhe-back {
+    top: 0;
+    bottom: 0;
+    z-index: 11;
+}

@@ -36,6 +36,7 @@ NHE.register('performance', function (mod) {
         renderBack: function (instance, container, api) {
             if (!NHE.settingsScreen) return false
             mod.fullBleed('performance-back', true)
+            view.addClass('nhe-back')          // full screen, over the bars (nhe.css)
             NHE.settingsScreen.mount(instance, container, {
                 exit: function () { api.flipBack() },        // the system bar's EXIT flips back
                 hop: function (id) { api.flipTo(id) },       // the chain: straight to that pedal's back
@@ -50,7 +51,7 @@ NHE.register('performance', function (mod) {
         var original = pv[m]
         pv[m] = function () {
             var r = original.apply(this, arguments)
-            if (!pv.isFlipped()) mod.fullBleed('performance-back', false)
+            if (!pv.isFlipped()) { mod.fullBleed('performance-back', false); view.removeClass('nhe-back') }
             return r
         }
     })
