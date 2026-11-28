@@ -671,8 +671,9 @@ button.nhe-chain__port:active, .nhe-chain__none.is-tappable:active { opacity: .7
     flex-direction: column;
     width: 390px;
     /* upright on a phone, enlarged like the screens (NHE.zoom): CSS zoom,
-       so the text is laid out at its size and stays sharp */
-    zoom: var(--nhe-zoom, 1);
+       so the text is laid out at its size and stays sharp. No more than a
+       short screen has room for (NHE.dialogZoom) */
+    zoom: var(--nhe-dialog-zoom, var(--nhe-zoom, 1));
     flex: none;
     max-width: 100%;
     max-height: 100%;

@@ -31,7 +31,7 @@
     max-width: none;
     max-height: none;
     border-radius: 0;
-    zoom: var(--nhe-zoom, 1);       /* sharp text (CSS zoom, not a transform) */
+    zoom: var(--nhe-dialog-zoom, var(--nhe-zoom, 1));       /* sharp text (CSS zoom, not a transform); capped on a short screen (NHE.dialogZoom) */
 }
 
 /* a page with its own phone viewport (no NHE.zoom): full screen too */
@@ -606,6 +606,15 @@ a.nhe-add__online { display: inline-flex; align-items: center; justify-content: 
 /* cards: a red dot at the top left while the plugin is on (surface.js setOn) */
 .nhe-surface__led { position: absolute; top: calc(6px / min(1, var(--nhe-surface-z, 1))); left: calc(6px / min(1, var(--nhe-surface-z, 1))); display: none; width: calc(10px / min(1, var(--nhe-surface-z, 1))); height: calc(10px / min(1, var(--nhe-surface-z, 1))); border-radius: 50%; background: #ff2a2a; box-shadow: 0 0 6px 1px rgba(255, 42, 42, .7); pointer-events: none; z-index: 1; }
 .nhe-surface__item.is-on .nhe-surface__led { display: block; }
+
+/* cards (phones): the name over the picture, no maker; the red dot and the
+   plug in a strip of their own under it (the card's bottom padding), clear
+   of the picture. Their sizes stay screen-sized zoomed out, as above */
+.nhe-surface:not(.is-faces) .nhe-surface__item.is-pedal { padding-bottom: calc(8px + 28px / min(1, var(--nhe-surface-z, 1))); }
+.nhe-surface:not(.is-faces) .nhe-surface__name { order: -1; }
+.nhe-surface:not(.is-faces) .nhe-surface__brand { display: none; }
+.nhe-surface:not(.is-faces) .nhe-surface__rewire { top: auto; bottom: calc(6px / min(1, var(--nhe-surface-z, 1))); right: calc(6px / min(1, var(--nhe-surface-z, 1))); }
+.nhe-surface:not(.is-faces) .nhe-surface__led { top: auto; bottom: calc(13px / min(1, var(--nhe-surface-z, 1))); left: calc(10px / min(1, var(--nhe-surface-z, 1))); }
 
 /* one of MOD's ports, its cables (features/constructor portCables): a row
    per cable, its other end and a Disconnect */

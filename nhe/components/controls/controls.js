@@ -713,8 +713,15 @@
     document.documentElement.style.setProperty('--nhe-column-scale', NHE.columnScale())
     document.documentElement.classList.toggle('nhe-phone', phone)
     // html.nhe-phone-upright: for layouts the design draws differently there
+    // Dialogs (CSS var(--nhe-dialog-zoom)): the same factor, but no more than
+    // leaves them DIALOG_H px of height. SET → Screen size on a phone held
+    // sideways (a page some 450 px tall) left the + dialog's pedal list a
+    // sliver. Never below 1; upright and on a computer it's NHE.zoom()
+    var DIALOG_H = 480
+    NHE.dialogZoom = function () { return Math.max(1, Math.min(NHE.zoom(), window.innerHeight / DIALOG_H)) }
     var apply = function () {
         document.documentElement.style.setProperty('--nhe-zoom', NHE.zoom())
+        document.documentElement.style.setProperty('--nhe-dialog-zoom', NHE.dialogZoom())
         document.documentElement.style.setProperty('--nhe-settings-zoom', NHE.settingsZoom())
         document.documentElement.classList.toggle('nhe-phone-upright', phoneUpright())
     }
