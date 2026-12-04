@@ -214,6 +214,12 @@ NHE.register('constructor', function (mod) {
             // cards (phones): the pedal's settings screen
             onTap: function (node) { if (node.kind === 'pedal' && !pending[node.id]) mod.openSettings(node.id) },
             onRewire: function (node) { if (!pending[node.id]) rewire(node) },
+            // a card's red dot: the plugin on or off (MOD's ':bypass'); the dot follows MOD (pluginOn)
+            onPower: function (node, on) {
+                if (pending[node.id]) return
+                mod.setPluginOn(node.id, on)
+                surface.setOn(node.id, mod.pluginOn(node.id))     // at once, as MOD now has it
+            },
             // phones: an input with nothing on it opens the + dialog with it as the input,
             // the new pedal near the board's start
             // a connected port (tap, or press and hold): its cables, to disconnect

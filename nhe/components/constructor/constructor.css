@@ -413,7 +413,9 @@ a.nhe-add__online { display: inline-flex; align-items: center; justify-content: 
 /* a card's plug button (phones): the wiring dialog */
 /* screen-sized whatever the zoom (surface.js sets --nhe-surface-z): a 24 px icon, 4 px in */
 .nhe-surface__rewire { position: absolute; top: calc(4px / min(1, var(--nhe-surface-z, 1))); right: calc(4px / min(1, var(--nhe-surface-z, 1))); display: flex; width: calc(24px / min(1, var(--nhe-surface-z, 1))); height: calc(24px / min(1, var(--nhe-surface-z, 1)));   /* screen-sized zoomed out, with the card zoomed in */ padding: 0; border: 0; background: none; color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); cursor: pointer; }
-.nhe-surface__rewire svg { width: 100%; height: 100%; }
+/* the icon at two thirds of its button (16 of 24 px): the button stays a finger's size */
+.nhe-surface__rewire { align-items: center; justify-content: center; }
+.nhe-surface__rewire svg { width: 66.667%; height: 66.667%; }
 .nhe-surface__rewire:hover { color: var(--nhe-accent-default); }
 /* faces: the gear just outside the pedal's top right corner (as on MOD's
    builder), screen-sized but never larger than a small part of the pedal */
@@ -603,9 +605,14 @@ a.nhe-add__online { display: inline-flex; align-items: center; justify-content: 
 .nhe-surface__cvtag.is-on .nhe-surface__cvtag-name { display: block; }
 .nhe-surface__cvtag-name:focus { outline: none; border-color: var(--nhe-accent-default, #883996); }
 
-/* cards: a red dot at the top left while the plugin is on (surface.js setOn) */
-.nhe-surface__led { position: absolute; top: calc(6px / min(1, var(--nhe-surface-z, 1))); left: calc(6px / min(1, var(--nhe-surface-z, 1))); display: none; width: calc(10px / min(1, var(--nhe-surface-z, 1))); height: calc(10px / min(1, var(--nhe-surface-z, 1))); border-radius: 50%; background: #ff2a2a; box-shadow: 0 0 6px 1px rgba(255, 42, 42, .7); pointer-events: none; z-index: 1; }
-.nhe-surface__item.is-on .nhe-surface__led { display: block; }
+/* cards: a red dot while the plugin is on, a dark one while it's off
+   (surface.js setOn). A button: a tap switches it. The dot is 10 px in a
+   24 px button, so a finger finds it; the button's corner sits 7 px out
+   from the dot's, as the dot sat before */
+.nhe-surface__led { position: absolute; top: calc(-1px / min(1, var(--nhe-surface-z, 1))); left: calc(-1px / min(1, var(--nhe-surface-z, 1))); display: flex; align-items: center; justify-content: center; width: calc(24px / min(1, var(--nhe-surface-z, 1))); height: calc(24px / min(1, var(--nhe-surface-z, 1))); padding: 0; border: 0; background: none; cursor: pointer; z-index: 1; }
+.nhe-surface__led::before { content: ""; width: calc(10px / min(1, var(--nhe-surface-z, 1))); height: calc(10px / min(1, var(--nhe-surface-z, 1))); border-radius: 50%; background: #4a1414; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.nhe-surface__item.is-on .nhe-surface__led::before { background: #ff2a2a; box-shadow: 0 0 6px 1px rgba(255, 42, 42, .7); }
+.nhe-surface__led:disabled { cursor: default; }
 
 /* cards (phones): the name over the picture, no maker; the red dot and the
    plug in a strip of their own under it (the card's bottom padding), clear
@@ -614,7 +621,7 @@ a.nhe-add__online { display: inline-flex; align-items: center; justify-content: 
 .nhe-surface:not(.is-faces) .nhe-surface__name { order: -1; }
 .nhe-surface:not(.is-faces) .nhe-surface__brand { display: none; }
 .nhe-surface:not(.is-faces) .nhe-surface__rewire { top: auto; bottom: calc(6px / min(1, var(--nhe-surface-z, 1))); right: calc(6px / min(1, var(--nhe-surface-z, 1))); }
-.nhe-surface:not(.is-faces) .nhe-surface__led { top: auto; bottom: calc(13px / min(1, var(--nhe-surface-z, 1))); left: calc(10px / min(1, var(--nhe-surface-z, 1))); }
+.nhe-surface:not(.is-faces) .nhe-surface__led { top: auto; bottom: calc(6px / min(1, var(--nhe-surface-z, 1))); left: calc(3px / min(1, var(--nhe-surface-z, 1))); }   /* level with the plug, its dot where it was */
 
 /* one of MOD's ports, its cables (features/constructor portCables): a row
    per cable, its other end and a Disconnect */

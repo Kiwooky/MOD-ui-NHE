@@ -936,7 +936,7 @@ button.nhe-chain__port:active, .nhe-chain__none.is-tappable:active { opacity: .7
     background: var(--nhe-surface-sunken);
     cursor: pointer;
 }
-.nhe-transport__button svg { display: block; width: 24px; height: 24px; }
+.nhe-transport__button svg { display: block; width: 32px; height: 32px; }   /* the 32 grid (components/icons.js): the bars' size */
 .nhe-transport__button .nhe-icon-fill { display: none; }
 .nhe-transport__button.is-on { background: var(--nhe-accent-default); }
 .nhe-transport__button.is-on .nhe-icon-fill { display: inline; }      /* white filled on the accent */

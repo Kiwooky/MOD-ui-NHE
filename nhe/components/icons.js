@@ -106,7 +106,16 @@
     // even-odd) in currentColor, and the white fill (.nhe-icon-fill). Inactive:
     // a white outline; active / open (features/bars/bars.css): the outline
     // orange and the white fill shown, exactly as supplied.
+    //
+    // Figma exported them cropped to the drawing (the library's box is 21.5 x
+    // 25.5), but they're Phosphor's icons on its 32 x 32 grid, as the rest of
+    // NHE's are. Cropped, each filled whatever box it was drawn in while the
+    // others kept their margins: different sizes, and line weights that
+    // differed with them. So each goes back on the 32 grid, centred: every
+    // icon drawn at one size has one scale and one stroke.
     var duo = function (viewBox, edge, fill) {
+        var b = viewBox.split(/\s+/).map(parseFloat)
+        viewBox = [b[0] - (32 - b[2]) / 2, b[1] - (32 - b[3]) / 2, 32, 32].map(function (v) { return Math.round(v * 1000) / 1000 }).join(' ')
         return '<svg viewBox="' + viewBox + '" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
             '<path class="nhe-icon-edge" d="' + edge + ' ' + fill + '" fill="currentColor" fill-rule="evenodd"/>' +
             '<path class="nhe-icon-fill" d="' + fill + '" fill="#fff"/></svg>'

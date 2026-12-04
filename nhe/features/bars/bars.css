@@ -52,7 +52,8 @@
     white-space: nowrap;
     cursor: pointer;
 }
-:is(#pedalboard-actions, #main-menu) .nhe-menus__btn svg { width: 26px; height: 26px; flex: none; }
+/* every icon on Phosphor's 32 grid (components/icons.js), drawn at 32 px: one size, one line weight */
+:is(#pedalboard-actions, #main-menu) .nhe-menus__btn svg { width: 32px; height: 32px; flex: none; }
 :is(#pedalboard-actions, #main-menu) .nhe-menus__btn:hover { background: rgba(255, 255, 255, .08); }
 :is(#pedalboard-actions, #main-menu) .nhe-menus__btn svg .nhe-icon-fill { display: none; }
 /* the open / current one, as Menuicons supplies it: orange outline, white fill */
@@ -152,7 +153,7 @@ body:has(#performance-view.performance-flipped) :is(#pedalboard-actions, #main-m
     text-align: left;
     cursor: pointer;
 }
-:is(#pedalboard-actions, #main-menu) .nhe-menupanel__choice svg { width: 24px; height: 24px; flex: none; }
+:is(#pedalboard-actions, #main-menu) .nhe-menupanel__choice svg { width: 32px; height: 32px; flex: none; }
 :is(#pedalboard-actions, #main-menu) .nhe-menupanel__radio { flex: none; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; }
 :is(#pedalboard-actions, #main-menu) .nhe-menupanel__choice.is-on .nhe-menupanel__radio { box-shadow: inset 0 0 0 3px #212121; background: #fff; }
 :is(#pedalboard-actions, #main-menu) .nhe-menupanel__note { margin-left: var(--nhe-space-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
@@ -270,14 +271,14 @@ body:has(#performance-view.performance-flipped) :is(#pedalboard-actions, #main-m
     text-transform: uppercase;
     cursor: pointer;
 }
-:is(#pedalboard-actions, #main-menu) .nhe-menupanel__item svg { width: 26px; height: 26px; flex: none; }
+:is(#pedalboard-actions, #main-menu) .nhe-menupanel__item svg { width: 32px; height: 32px; flex: none; }
 :is(#pedalboard-actions, #main-menu) .nhe-menupanel__item svg .nhe-icon-fill { display: none; }
 :is(#pedalboard-actions, #main-menu) .nhe-menupanel__item:hover { background: rgba(255, 255, 255, .08); }
 :is(#pedalboard-actions, #main-menu) .nhe-menupanel__item.is-alert { color: #ff8d28; }
 
 /* CPU / RAM, and xruns: as tall as the bar (45px) */
 :is(#pedalboard-actions, #main-menu) .nhe-meters { display: flex; align-items: center; gap: 8px; height: 45px; padding: 0 6px 0 12px; border-radius: 9999px; background: rgba(0, 0, 0, .3); }
-:is(#pedalboard-actions, #main-menu) .nhe-meters__icon svg { display: block; width: 30px; height: 30px; }
+:is(#pedalboard-actions, #main-menu) .nhe-meters__icon svg { display: block; width: 32px; height: 32px; }
 :is(#pedalboard-actions, #main-menu) .nhe-meters__bars { display: flex; flex-direction: column; gap: 5px; }
 :is(#pedalboard-actions, #main-menu) .nhe-meters__row { display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 13px; }
 :is(#pedalboard-actions, #main-menu) .nhe-meters__label { width: 28px; }
@@ -350,7 +351,7 @@ body:has(#performance-view.performance-flipped) :is(#pedalboard-actions, #main-m
     touch-action: none;                   /* NHE.dragScroll scrolls it */
 }
 :is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-menupanel--up .nhe-menupanel__item { height: 44px; font-size: 16px; gap: 16px; }
-:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-menupanel--up .nhe-menupanel__item svg { width: 30px; height: 30px; }
+:is(#pedalboard-actions, #main-menu) .nhe-bottombar.is-side .nhe-menupanel--up .nhe-menupanel__item svg { width: 32px; height: 32px; }
 
 /* ---- the gallery view on a phone (is-gallery, index.js renderGallery) -------- */
 
@@ -401,7 +402,7 @@ body:has(#performance-view.performance-flipped) :is(#pedalboard-actions, #main-m
 :is(#pedalboard-actions, #main-menu) .nhe-phonebar__item svg { width: 32px; height: 32px; }
 :is(#pedalboard-actions, #main-menu) .nhe-phonebar__item:hover { background: none; }
 :is(#pedalboard-actions, #main-menu) .nhe-phonebar__item:last-child.is-modified::after { right: 6px; top: 0; }
-:is(#pedalboard-actions, #main-menu) .nhe-phonebar__meters svg { width: 28px; }
+:is(#pedalboard-actions, #main-menu) .nhe-phonebar__meters svg { width: 32px; }
 :is(#pedalboard-actions, #main-menu) .nhe-phonebar__meters b { font-weight: inherit; }
 :is(#pedalboard-actions, #main-menu) .nhe-phonebar__meters .is-cpu { color: #a5c800; }
 :is(#pedalboard-actions, #main-menu) .nhe-phonebar__meters .is-ram { color: #40c9ff; }

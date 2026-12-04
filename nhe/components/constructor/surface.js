@@ -22,6 +22,7 @@
  *       faces: true | false,                // pedals as their faces, a tap zooms in (default:
  *                                           // a desktop or large tablet); else cards, a tap is onTap
  *       onTap: fn(node),                    // a pedal card was tapped (phones: its settings screen)
+ *       onPower: fn(node, on),              // cards: the red dot tapped, the plugin to go on / off
  *       onRewire: fn(node),                 // a pedal's plug button: a card's (phones: no hand
  *                                           // wiring), or left of a face's gear
  *       onPortTap: fn(node, connected),     // cards: one of MOD's port tiles was tapped
@@ -469,9 +470,20 @@
                     perf.addEventListener('click', function () { if (!self.moved) self.o.onPerformance(nd) })
                 }
             }
-            // cards: a red dot at the top left while the plugin is on (a face shows its own light)
+            // cards: a red dot while the plugin is on, dark while it's off (a face
+            // shows its own light); a tap switches it (onPower)
             if (!self.faces) {
-                el('span', 'nhe-surface__led', d).setAttribute('aria-hidden', 'true')
+                var led = el('button', 'nhe-surface__led', d)
+                led.type = 'button'
+                led.setAttribute('aria-label', 'On / off: ' + nd.name)
+                led.setAttribute('aria-pressed', nd.on ? 'true' : 'false')
+                if (typeof self.o.onPower === 'function') {
+                    led.addEventListener('click', function () {
+                        if (self.moved) return
+                        var cur = self.node(nd.id)
+                        self.o.onPower(cur || nd, !(cur || nd).on)
+                    })
+                } else led.disabled = true
                 d.classList.toggle('is-on', !!nd.on)
             }
             self.els[nd.id] = d
@@ -1203,13 +1215,18 @@
     // MOD's ports: against the screen's edges, each side's ports stacked
     // (in their rows' order) and centred in the view, so panning up and
     // down never takes them away
+    // A short screen (a phone sideways, SET → Screen size) closes the tiles up,
+    // as far as a tile and its label, so the last one's label stays on the
+    // screen rather than under the bottom bar
     Surface.prototype.portTop = function (nd) {
         var side = this.o.nodes.filter(function (o) { return o.kind === nd.kind && o.cell })
             .sort(function (a, b) { return a.cell.row - b.cell.row })
-        var tall = (side.length - 1) * PORT_STEP + PORT + PORT_LABEL
-        var top = Math.max(0, (this.root.clientHeight - tall) / 2)
+        var Hh = this.root.clientHeight, step = PORT_STEP
+        if (side.length > 1) step = Math.max(PORT + PORT_LABEL + 2, Math.min(PORT_STEP, (Hh - PORT - PORT_LABEL) / (side.length - 1)))
+        var tall = (side.length - 1) * step + PORT + PORT_LABEL
+        var top = Math.max(0, (Hh - tall) / 2)
         if (nd.kind === 'output' && this.zoomClear) top = this.zoomClear(top, tall)
-        return top + side.indexOf(nd) * PORT_STEP
+        return top + side.indexOf(nd) * step
     }
     // zoomRight: the outputs keep clear of the zoom buttons at the right edge,
     // below them (above, when they sit at the bottom). On a screen too short
@@ -1409,6 +1426,8 @@
         var nd = this.node(id), d = this.els[id]
         if (nd) nd.on = on
         if (d) d.classList.toggle('is-on', !!on)
+        var led = d && d.querySelector('.nhe-surface__led')
+        if (led) led.setAttribute('aria-pressed', on ? 'true' : 'false')
     }
 
     // a press on a live face's controls is the GUI's, not the surface's: the
@@ -1509,7 +1528,7 @@
                 return
             }
             // a card's plug button is a button, not the card (no tap, no long-press)
-            var item = !e.target.closest('.nhe-surface__rewire, .nhe-surface__gear, .nhe-surface__plugbtn, .nhe-surface__perf') && e.target.closest('.nhe-surface__item.is-pedal')
+            var item = !e.target.closest('.nhe-surface__rewire, .nhe-surface__led, .nhe-surface__gear, .nhe-surface__plugbtn, .nhe-surface__perf') && e.target.closest('.nhe-surface__item.is-pedal')
             var cable = self.faces && e.target.closest('.nhe-surface__wire-hit')
             // cards (phones): a tap on one of MOD's port tiles is reported (onPortTap)
             var tile = !self.faces && e.target.closest('.nhe-surface__item.is-port')
