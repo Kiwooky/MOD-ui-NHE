@@ -14,13 +14,21 @@
 #   density / 150 dpi, between 1 and 1.5, in steps of 0.05, and never so
 #   large that fewer than 380 px of height are left for MOD's page.
 # 5" 800 x 480 (187 dpi) -> 1.25; 7" 800 x 480 (133 dpi) -> 1;
-# 7" 1024 x 600 (170 dpi) -> 1.1. Many cheap HDMI panels report no size or a
-# made-up one (it doesn't match their shape, or it's under 3" or over 40"):
-# then 1. Set SCALE=1.25 (or any number) to choose it yourself.
+# 7" 1024 x 600 (170 dpi) -> 1.1; 6.25" 1560 x 720 -> 1.5. Many cheap HDMI
+# panels report no size or a made-up one (it doesn't match their shape, or
+# it's under 3" or over 40"): then 1. Set SCALE=1.25 (or any number) to
+# choose it yourself.
+#
+# Rotation: ROTATE=auto turns a portrait panel (taller than wide, like the
+# Waveshare 6.25" 720 x 1560) to landscape, clockwise; others stay as they
+# are. normal, left, right or inverted choose it yourself (left or right
+# for a portrait panel mounted the other way up; inverted for an upside
+# down one). The touch screen turns with the picture.
 
 CONF=/etc/default/nhe-kiosk
 URL=http://localhost/
 SCALE=auto
+ROTATE=auto
 [ -r "$CONF" ] && . "$CONF"
 
 log() { echo "[nhe-kiosk] $*"; }
@@ -29,6 +37,32 @@ log() { echo "[nhe-kiosk] $*"; }
 xset s off 2>/dev/null
 xset s noblank 2>/dev/null
 xset -dpms 2>/dev/null
+
+rotate_screen() {
+    out=$(xrandr --query 2>/dev/null | awk '/ connected/ { print $1; exit }')
+    [ -n "$out" ] || { log "no connected screen to rotate"; return; }
+    r=$ROTATE
+    if [ "$r" = auto ]; then
+        set -- $(xrandr --query 2>/dev/null | awk '/ connected/ && match($0, /[0-9]+x[0-9]+\+/) { split(substr($0, RSTART, RLENGTH - 1), a, "x"); print a[1], a[2]; exit }')
+        if [ -n "$2" ] && [ "$2" -gt "$1" ]; then r=right; else r=normal; fi
+    fi
+    # the touch screen's matrix for each turn (X's Coordinate Transformation Matrix)
+    case "$r" in
+        normal)   m="1 0 0 0 1 0 0 0 1" ;;
+        left)     m="0 -1 1 1 0 0 0 0 1" ;;
+        right)    m="0 1 0 -1 0 1 0 0 1" ;;
+        inverted) m="-1 0 1 0 -1 1 0 0 1" ;;
+        *) log "ROTATE=$ROTATE? Use auto, normal, left, right or inverted."; return ;;
+    esac
+    xrandr --output "$out" --rotate "$r" || log "xrandr could not rotate $out"
+    # touch screens (and pens): the absolute devices libinput can calibrate
+    for id in $(xinput list --id-only 2>/dev/null); do
+        xinput list-props "$id" 2>/dev/null | grep -q 'libinput Calibration Matrix' || continue
+        xinput set-prop "$id" 'Coordinate Transformation Matrix' $m && log "touch: $(xinput list --name-only "$id") turned $r"
+    done
+    log "screen $out turned $r (ROTATE=$ROTATE)"
+}
+rotate_screen
 
 auto_scale() {
     xrandr --query 2>/dev/null | awk '
@@ -42,6 +76,8 @@ auto_scale() {
             if (!w || !h || !mw || !mh) { print "1 no-size"; exit }
             diag = sqrt(mw * mw + mh * mh) / 25.4
             ratio = (w / h) / (mw / mh)
+            # a turned screen may still report its size the unturned way
+            if (ratio > 1.15 || ratio < 1 / 1.15) { t = mw; mw = mh; mh = t; ratio = (w / h) / (mw / mh) }
             if (diag < 3 || diag > 40 || ratio > 1.15 || ratio < 1 / 1.15) { print "1 size-looks-wrong"; exit }
             dpi = w / (mw / 25.4)
             s = dpi / 150

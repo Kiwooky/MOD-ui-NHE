@@ -10,11 +10,13 @@
 #   sudo sh /var/modep/nhe/device/kiosk/install.sh --remove   # take it away
 #
 # Needs the internet once (apt). Safe to run again. It:
-#   - installs X, xinit, xrandr/xset and Chromium (no recommended extras)
+#   - installs X, xinit, xrandr/xset/xinput and Chromium (no recommended extras)
 #   - lets the Pi's user start X (Xwrapper.config) and use the display,
 #     touch and keyboard (groups video, input, render, tty)
 #   - writes /etc/default/nhe-kiosk (kept if it's there: your settings)
-#   - adds and starts the nhe-kiosk service on the first console (tty1)
+#   - adds and starts the nhe-kiosk service on the first console (tty1);
+#     on each start it points X at the display with a screen on it
+#     (screen.sh) and turns the picture and touch (ROTATE)
 #
 # MOD's UI expects one browser: while the kiosk shows it, opening
 # http://patchbox.local from another computer can hang on "Loading
@@ -29,7 +31,7 @@ CONF=/etc/default/nhe-kiosk
 
 if [ "$1" = --remove ]; then
     systemctl disable --now nhe-kiosk 2>/dev/null || true
-    rm -f "$SERVICE"
+    rm -f "$SERVICE" /etc/X11/xorg.conf.d/20-nhe-kiosk.conf
     systemctl daemon-reload
     systemctl start getty@tty1 2>/dev/null || true
     echo "Kiosk removed. $CONF and the installed packages stay (apt remove them if you like)."
@@ -44,7 +46,7 @@ apt-get update
 CHROMIUM=chromium
 apt-cache show chromium >/dev/null 2>&1 || CHROMIUM=chromium-browser
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    xserver-xorg xserver-xorg-input-libinput xinit x11-xserver-utils \
+    xserver-xorg xserver-xorg-input-libinput xinit x11-xserver-utils xinput \
     "$CHROMIUM" fonts-dejavu-core wget
 
 # X started from a service, as a user, not from a console login
@@ -64,6 +66,13 @@ if [ ! -f "$CONF" ]; then
 # size, set a number, e.g. SCALE=1.25. `journalctl -u nhe-kiosk` shows what
 # auto chose.
 SCALE=auto
+# ROTATE: auto turns a portrait panel (taller than wide, e.g. a 720x1560
+# ribbon screen) to landscape; others stay as they are. Or normal, left,
+# right, inverted (try left if auto shows it upside down). Touch turns too.
+ROTATE=auto
+# SCREEN: which screen to use. auto: the ribbon (DSI) screen if there is
+# one, otherwise the first connected. Or DSI, HDMI, HDMI-A-2 ...
+SCREEN=auto
 # URL: the page to show
 URL=http://localhost/
 # X_ARGS: options for the X server. -nocursor hides the pointer (a touch
@@ -90,6 +99,7 @@ UtmpIdentifier=tty1
 UtmpMode=user
 Environment=X_ARGS=-nocursor
 EnvironmentFile=-$CONF
+ExecStartPre=+/bin/sh $HERE/screen.sh
 ExecStart=/usr/bin/startx /bin/sh $HERE/session.sh -- vt1 -keeptty \$X_ARGS
 Restart=always
 RestartSec=3
