@@ -42,6 +42,9 @@ html:not(.nhe-ready) body::before {
     animation: nhe-boot-spin .9s linear infinite, nhe-boot-hide 0s linear 12s forwards;
 }
 
+/* the Pi's touch-screen kiosk (loader.js sets html.nhe-kiosk): no pointer */
+html.nhe-kiosk, html.nhe-kiosk * { cursor: none !important; }
+
 @keyframes nhe-boot-spin { to { transform: rotate(360deg); } }
 @keyframes nhe-boot-show { to { visibility: visible; } }
 @keyframes nhe-boot-hide { to { visibility: hidden; } }

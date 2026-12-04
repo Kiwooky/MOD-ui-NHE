@@ -33,6 +33,15 @@
     var script = document.currentScript
     var BASE = script ? script.src.replace(/loader\.js.*$/, '') : '/nhe/'
 
+    // the Pi's touch-screen kiosk (device/kiosk/session.sh) opens MOD's page
+    // with ?nhe-kiosk: html.nhe-kiosk, and boot.css hides the pointer (under
+    // Wayland the compositor draws one even with only a touch screen). Kept
+    // for the tab's life, as MOD reloads its page without the query.
+    try {
+        if (/[?&]nhe-kiosk\b/.test(window.location.search)) window.sessionStorage.setItem('nhe-kiosk', '1')
+        if (window.sessionStorage.getItem('nhe-kiosk') === '1') document.documentElement.classList.add('nhe-kiosk')
+    } catch (e) { }
+
     var FEATURES = [
         {
             // NHE's connection lost / updating screen in place of MOD's (early)

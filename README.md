@@ -64,7 +64,7 @@ sh tools/deploy.sh --patchbox            # or: sh tools/deploy.sh --patchbox 192
 
 It logs in as `patch` and asks for that user's password (for ssh, then for sudo on the Pi). NHE goes to `/var/modep/nhe`.
 
-**A touch screen on the Pi (kiosk).** To have MOD's UI open full screen on a screen attached to the Pi, run this once **on the Pi** (it needs the internet: it installs X and Chromium):
+**A touch screen on the Pi (kiosk).** To have MOD's UI open full screen on a screen attached to the Pi, run this once **on the Pi** (it needs the internet: it installs labwc, a small Wayland compositor, with X as the fallback, and Chromium):
 
 ```sh
 sudo sh /var/modep/nhe/device/kiosk/install.sh
@@ -73,10 +73,14 @@ sudo sh /var/modep/nhe/device/kiosk/install.sh
 From then on the Pi boots into MOD's UI. Settings are in `/etc/default/nhe-kiosk` (`sudo systemctl restart nhe-kiosk` after a change):
 
 - **`SCALE`**: how much larger to draw everything. `auto` works it out from the size the screen reports: 1.25 on a 5" 800 × 480, 1 on a 7" 800 × 480, up to 1.5 on denser screens. Many cheap screens report no size or a wrong one, and then auto stays at 1. If that happens, set a number yourself, for example `SCALE=1.25`. `journalctl -u nhe-kiosk` shows what auto chose and why.
+- **`DISPLAY_SERVER`**: `auto` runs the kiosk in labwc (Wayland) when it's installed, otherwise on X. Or set `wayland` or `x11`. labwc comes from Raspberry Pi's package source, which Patchbox uses. On a Pi 5 a ribbon screen can only be turned under Wayland: X's turned picture never reaches it, and the screen keeps showing the console.
 - **`ROTATE`**: `auto` turns a portrait screen (taller than wide, like Waveshare's 6.25" 720 × 1560) to landscape; other screens stay as they are. Set `left`, `right`, `inverted` or `normal` to choose. Touch turns with the picture.
-- **`SCREEN`**: which screen the kiosk uses. `auto` picks a ribbon (DSI) screen if one is connected, otherwise the first connected screen. Or set `DSI` or `HDMI`. On a Pi 5 the ribbon screen and HDMI are separate display devices, and this points X at the right one.
-- **`ACCEL`**: how X draws. `auto` uses the GPU, except when a ribbon screen is turned sideways: then it draws in software, because on a Pi 5 the GPU's turned picture never reaches the ribbon screen (it keeps showing the console). Or set `none` (software) or `glamor` (GPU).
-- **`X_ARGS=-nocursor`** hides the pointer. Leave it empty if you use a mouse.
+- **`TOUCH`**: `auto` makes touch follow the picture. If a tap lands mirrored or a quarter turn away from your finger, set the turn touch needs: `left`, `right`, `inverted` or `normal`.
+- **`SCREEN`**: which screen the kiosk uses. `auto` picks a ribbon (DSI) screen if one is connected, otherwise the first connected screen. Or set `DSI` or `HDMI`. On a Pi 5 the ribbon screen and HDMI are separate display devices, and this picks the right one.
+- **`ACCEL`** (X only): how X draws. `auto` uses the GPU, except when a ribbon screen is turned sideways: then it draws in software, because on a Pi 5 the GPU's turned picture never reaches the ribbon screen (it keeps showing the console). It still doesn't turn there in software, which is why Wayland is the default. Or set `none` (software) or `glamor` (GPU).
+- **`POINTER`**: `hide` (the default) hides the pointer over MOD's page; under Wayland the compositor would otherwise show one even with only a touch screen. Set `show` if you use a mouse.
+- **`CHROMIUM_ARGS`**: more options for Chromium, for example `--disable-gpu-compositing`. Other lines in the file, such as `WLR_RENDERER=pixman`, reach labwc and Chromium as they are: the service passes the whole file on. If the screen misses redraws (menus half gone, black patches), try `WLR_SCENE_DISABLE_DIRECT_SCANOUT=1`, then `WLR_RENDERER=pixman`.
+- **`X_ARGS=-nocursor`** (X only) hides X's pointer. Leave it empty if you use a mouse.
 
 To make NHE's own bars, screens and dialogs larger on top of that (the top and bottom bars, the plugin settings screen, NHE's builder, its dialogs), use **NHE settings** (in the bottom bar's More menu, bottom right) → **Screen size**: Auto, Larger (×1.15), Large (×1.3) or Largest (×1.5). It applies to that browser only, so the Pi's screen and your laptop each keep their own. Auto leaves them as they are: phones and tablets already size the page for their screen, and the kiosk's `SCALE` handles the Pi. When the bottom bar runs out of room, it first drops the open screen's name, then shortens the CPU / RAM meters, then drops their icon, and finally zooms the bars only as far as they fit.
 
