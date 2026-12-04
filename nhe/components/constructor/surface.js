@@ -140,7 +140,7 @@
         root.className = 'nhe-ctl nhe-surface'
         // a desktop or large tablet: the faces, as in MOD's builder (a tap
         // zooms in to play them); a phone: cards, a tap opens the settings
-        this.faces = this.o.faces != null ? !!this.o.faces : Math.min(screen.width, screen.height) >= 600
+        this.faces = this.o.faces != null ? !!this.o.faces : (NHE.screenMin ? NHE.screenMin() : Math.min(screen.width, screen.height)) >= 600
         root.classList.toggle('is-faces', this.faces)
         root.classList.toggle('is-zoom-right', !!this.o.zoomRight)
         this.texture()

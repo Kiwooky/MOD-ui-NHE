@@ -149,6 +149,14 @@
             args.unshift('[nhe]')
             if (window.console) console.log.apply(console, args)
         },
+        // the screen's shorter side in page px (a phone: under 600). In the
+        // kiosk the window is the screen, and is measured instead: Chromium
+        // under Wayland reports screen.* in device pixels (1560 x 720 at
+        // dpr 1.5 for a 1040 x 480 page), which made a 6.25" screen a desktop
+        screenMin: function () {
+            if (document.documentElement.classList.contains('nhe-kiosk')) return Math.min(window.innerWidth, window.innerHeight)
+            return Math.min(screen.width, screen.height)
+        },
         enabled: function (id) {
             var prefs = window.PREFERENCES || {}
             return prefs['nhe-' + id] !== 'false'

@@ -636,7 +636,7 @@
     // a phone: the design's own width, Figma's iPhone 13 canvas, so its px
     // are the design's (as the phone's bars, features/bars)
     var PHONE_TARGET = 390
-    var phone = Math.min(screen.width, screen.height) < 600
+    var phone = (NHE.screenMin ? NHE.screenMin() : Math.min(screen.width, screen.height)) < 600
     var SCALE_KEY = 'nhe.ui-scale'
 
     NHE.uiScaleChoices = [
