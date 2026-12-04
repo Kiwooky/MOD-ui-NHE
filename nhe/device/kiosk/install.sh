@@ -73,6 +73,10 @@ ROTATE=auto
 # SCREEN: which screen to use. auto: the ribbon (DSI) screen if there is
 # one, otherwise the first connected. Or DSI, HDMI, HDMI-A-2 ...
 SCREEN=auto
+# ACCEL: how X draws. auto: on the GPU, but in software when a ribbon (DSI)
+# screen is turned sideways (on a Pi 5 the GPU's turned picture never reaches
+# it). Or none (software) or glamor (GPU).
+ACCEL=auto
 # URL: the page to show
 URL=http://localhost/
 # X_ARGS: options for the X server. -nocursor hides the pointer (a touch
@@ -101,6 +105,11 @@ Environment=X_ARGS=-nocursor
 EnvironmentFile=-$CONF
 ExecStartPre=+/bin/sh $HERE/screen.sh
 ExecStart=/usr/bin/startx /bin/sh $HERE/session.sh -- vt1 -keeptty \$X_ARGS
+# stopping: startx is a shell that waits for X before it sees the signal,
+# and X and Chromium live in the login session, not here; ending X ends
+# Chromium, xinit and startx at once (else a stop hangs 90 s and leaves X)
+ExecStop=-/usr/bin/pkill -TERM -u $KIOSK_USER -x Xorg
+TimeoutStopSec=10
 Restart=always
 RestartSec=3
 
