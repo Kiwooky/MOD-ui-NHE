@@ -93,8 +93,10 @@ SCREEN=auto
 ACCEL=auto
 # POINTER: hide (no pointer over MOD's page: a touch screen) or show (a mouse)
 POINTER=hide
-# CHROMIUM_ARGS: more options for Chromium, e.g. --disable-gpu
-CHROMIUM_ARGS=
+# CHROMIUM_ARGS: options for Chromium, e.g. --disable-gpu. auto adds
+# --disable-gpu-compositing for a ribbon screen turned sideways (on a Pi 5
+# it misses redraws without it); none adds nothing.
+CHROMIUM_ARGS=auto
 # Lines like WLR_RENDERER=pixman go to labwc and Chromium as they are
 # (the service passes this whole file on).
 # URL: the page to show

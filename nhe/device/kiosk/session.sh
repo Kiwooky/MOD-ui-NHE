@@ -166,7 +166,18 @@ set -- \
     --disable-features=Translate,TouchpadOverscrollHistoryNavigation \
     --check-for-update-interval=31536000 --password-store=basic
 [ -n "$OZONE" ] && set -- "$@" "$OZONE"
-# CHROMIUM_ARGS: more options for Chromium, from the settings (e.g. --disable-gpu)
+# CHROMIUM_ARGS: more options for Chromium, from the settings (e.g. --disable-gpu).
+# auto (or empty): --disable-gpu-compositing for a ribbon (DSI) screen turned
+# sideways under Wayland. On a Pi 5 the DSI output is a device apart from the
+# GPU, and Chromium's GPU-composited frames reached it only in part: menus
+# half gone, black patches, slow updates. none: nothing added.
+case "${CHROMIUM_ARGS:-auto}" in
+    auto) CHROMIUM_ARGS=""
+          if [ -n "$WAYLAND_DISPLAY" ]; then
+              case "$out:$r" in DSI*:left|DSI*:right) CHROMIUM_ARGS=--disable-gpu-compositing ;; esac
+          fi ;;
+    none) CHROMIUM_ARGS="" ;;
+esac
 [ -n "$CHROMIUM_ARGS" ] && set -- "$@" $CHROMIUM_ARGS && log "chromium options: $CHROMIUM_ARGS"
 
 if [ -n "$WAYLAND_DISPLAY" ]; then
