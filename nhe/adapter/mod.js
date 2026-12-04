@@ -730,6 +730,24 @@
         return { cpu: number($('#cpu-bar-text').text()), ram: number($('#ram-bar-text').text()), xruns: number($('#mod-xruns').text()) }
     }
 
+    // sets the xrun count back to 0, as tapping MOD's own counter does
+    // (desktop.js, xrunsButton): POST /reset_xruns/ (webserver.py) answers
+    // true, then MOD's host.js global cached_xruns and #mod-xruns go to 0;
+    // the text change reaches onStats
+    mod.resetXruns = function (cb) {
+        $.ajax({
+            url: '/reset_xruns/', method: 'POST', cache: false,
+            success: function (ok) {
+                if (ok) {
+                    if (typeof window.cached_xruns !== 'undefined') window.cached_xruns = 0
+                    $('#mod-xruns').text('0 Xruns')
+                }
+                if (cb) cb(!!ok)
+            },
+            error: function () { if (cb) cb(false) }
+        })
+    }
+
     mod.onStats = function (cb) {
         if (!window.MutationObserver) return
         var fire = function () { cb(mod.stats()) }

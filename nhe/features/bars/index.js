@@ -295,7 +295,10 @@ NHE.register('bars', function (mod) {
         return { fill: fill, value: value }
     }
     var cpu = meter('CPU', 'is-cpu'), ram = meter('RAM', 'is-ram')
-    var xruns = $('<span class="nhe-meters__xruns">').appendTo(meters)
+    // tap: back to 0, as MOD's own counter
+    var xruns = $('<span class="nhe-meters__xruns" role="button" tabindex="0" title="Reset xruns" aria-label="Reset xruns">').appendTo(meters)
+        .on('click', function () { mod.resetXruns() })
+        .on('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mod.resetXruns() } })
 
     var bTempo = btn('nhe-menus__btn nhe-menus__btn--label nhe-bottombar__tempo', M.tempo, '120bpm', 'Tempo and sync').appendTo(right).on('click', function () { openTempo() })
     var bPlay = btn('nhe-menus__btn', M.play, '', 'Play').appendTo(right).on('click', function () { mod.setRolling(!mod.rolling()); renderTransport() })
