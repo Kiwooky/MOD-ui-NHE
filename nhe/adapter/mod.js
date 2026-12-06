@@ -1192,9 +1192,22 @@
         if (!window.MutationObserver) return
         var timer = null
         var later = function () { clearTimeout(timer); timer = setTimeout(cb, 30) }
+        // NHE's own bars live in these same elements (mountMenus): their
+        // changes aren't MOD's. Counting them, each render of the bars set
+        // off the next, some 30 a second for as long as the page was open
+        // (Chromium at 70% CPU on a Pi 3, and its USB audio broke up). Nor
+        // are MOD's CPU / RAM / xruns readouts (host.js rewrites them on every
+        // "stats", a couple of times a second): onStats follows those
+        var mine = function (n) {
+            var e = n.nodeType === 1 ? n : n.parentNode
+            return !!(e && e.closest && e.closest('.nhe-menus, #mod-cpu, #mod-ram, #mod-xruns'))
+        }
+        var seen = function (records) {
+            for (var i = 0; i < records.length; i++) if (!mine(records[i].target)) { later(); return }
+        }
         ;['#pedalboard-actions', '#main-menu'].forEach(function (sel) {
             var el = $(sel)[0]
-            if (el) new MutationObserver(later).observe(el, { subtree: true, attributes: true, attributeFilter: ['class', 'style'], childList: true, characterData: true })
+            if (el) new MutationObserver(seen).observe(el, { subtree: true, attributes: true, attributeFilter: ['class', 'style'], childList: true, characterData: true })
         })
     }
     // NHE's bars in MOD's: top in #pedalboard-actions, bottom in #main-menu

@@ -10,6 +10,13 @@
 
 .nhe-ctl, .nhe-ctl *, .nhe-ctl *::before, .nhe-ctl *::after { box-sizing: border-box; }
 
+/* NHE's buttons lay out their insides as today's browsers do: older
+   Chromium (106, on a Pi 3's Raspbian 11) gave every <button> align-items:
+   flex-start, so a toggle's band shrank to its label, off centre, and its
+   pad, having no content, to nothing. :where() keeps this at no specificity:
+   a rule that sets align-items still wins */
+:where(button[class*="nhe-"]) { align-items: normal; }
+
 .nhe-ctl {
     font-family: var(--nhe-font-family-base);
     color: var(--nhe-text-primary);
@@ -316,7 +323,9 @@
     border-radius: var(--nhe-radius-md);
     outline: none;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;   /* the half row at the foot says there's more (docs/select-spec.md) */
 }
+.nhe-list::-webkit-scrollbar { display: none; }   /* Chromium before 121, Safari */
 
 .nhe-row {
     display: flex;

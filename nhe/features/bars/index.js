@@ -547,15 +547,23 @@ NHE.register('bars', function (mod) {
         if (NHE.gallery && NHE.gallery.relayout) NHE.gallery.relayout()
     }
     var pct = function (v) { return v == null || isNaN(v) ? null : Math.max(0, Math.min(100, v)) }
+    // MOD sends its stats a couple of times a second, mostly the same: the
+    // bar is touched only where what it shows changes. Each redraw costs a
+    // Pi 3 drawing a screen, and its USB audio interface chirped with them.
+    // The fill moves in whole per cent, as the number shows
+    var shown = {}
+    var put = function (key, v, set) { if (shown[key] !== v) { shown[key] = v; set(v) } }
     var renderStats = function (st) {
         st = st || mod.stats()
-        ;[[cpu, pct(st.cpu)], [ram, pct(st.ram)]].forEach(function (m) {
-            m[0].fill.css('width', (m[1] || 0) + '%')
-            m[0].value.text(m[1] == null ? '–' : Math.round(m[1]) + '%')
+        ;[['cpu', cpu, pct(st.cpu)], ['ram', ram, pct(st.ram)]].forEach(function (m) {
+            var n = m[2] == null ? null : Math.round(m[2])
+            put(m[0], n, function () {
+                m[1].fill.css('width', (n || 0) + '%')
+                m[1].value.text(n == null ? '–' : n + '%')
+                pMeters.find('.is-' + m[0]).text(n == null ? '–' : n)
+            })
         })
-        xruns.text((st.xruns || 0) + ' xruns').toggle(!!st.xruns)
-        pMeters.find('.is-cpu').text(pct(st.cpu) == null ? '–' : Math.round(st.cpu))
-        pMeters.find('.is-ram').text(pct(st.ram) == null ? '–' : Math.round(st.ram))
+        put('xruns', st.xruns || 0, function (x) { xruns.text(x + ' xruns').toggle(!!x) })
     }
     var renderTempo = function () {
         var t = mod.tempo()

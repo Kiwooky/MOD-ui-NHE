@@ -96,7 +96,10 @@ else
         esac
     }
     rotate_screen() {
-        out=$(xrandr --query 2>/dev/null | awk '/ connected/ { print $1; exit }')
+        # screen.sh's choice (SCREEN) if X knows it by that name, else the first connected
+        out=$OUTPUT
+        [ -n "$out" ] && xrandr --query 2>/dev/null | awk -v o="$out" '$1 == o && / connected/ { f = 1 } END { exit !f }' || \
+            out=$(xrandr --query 2>/dev/null | awk '/ connected/ { print $1; exit }')
         [ -n "$out" ] || { log "no connected screen to rotate"; return; }
         r=${ROT:-$ROTATE}
         if [ "$r" = auto ]; then
@@ -107,7 +110,13 @@ else
         tr=$r
         case "$TOUCH" in normal|left|right|inverted) tr=$TOUCH ;; esac
         m=$(matrix "$tr")
-        xrandr --output "$out" --rotate "$r" || log "xrandr could not rotate $out"
+        # only the kiosk's screen: a Pi 3 with fkms reports its composite
+        # output (or HDMI with hdmi_force_hotplug) as connected too, and X
+        # laid the page's screen out across both
+        for o in $(xrandr --query 2>/dev/null | awk '/ connected/ { print $1 }'); do
+            [ "$o" = "$out" ] || { xrandr --output "$o" --off 2>/dev/null && log "screen $o off"; }
+        done
+        xrandr --output "$out" --rotate "$r" --pos 0x0 || log "xrandr could not rotate $out"
         # touch screens (and pens): the absolute devices libinput can calibrate
         for id in $(xinput list --id-only 2>/dev/null); do
             xinput list-props "$id" 2>/dev/null | grep -q 'libinput Calibration Matrix' || continue
@@ -166,6 +175,20 @@ set -- \
     --disable-features=Translate,TouchpadOverscrollHistoryNavigation \
     --check-for-update-interval=31536000 --password-store=basic
 [ -n "$OZONE" ] && set -- "$@" "$OZONE"
+# X has no window manager here, and Chromium's window came up short of the
+# screen (780 x 460 on an 800 x 480 panel): give it the screen's size, in
+# page px (the screen's pixels / SCALE). labwc makes the window full screen.
+if [ -z "$WAYLAND_DISPLAY" ] && [ -n "$out" ]; then
+    size=$(xrandr --query 2>/dev/null | awk -v o="$out" -v s="$SCALE" '
+        $1 == o && match($0, /[0-9]+x[0-9]+\+/) {
+            split(substr($0, RSTART, RLENGTH - 1), a, "x")
+            if (s + 0 <= 0) s = 1
+            w = a[1] / s; h = a[2] / s
+            printf "%d,%d\n", (w == int(w) ? w : int(w) + 1), (h == int(h) ? h : int(h) + 1)
+            exit
+        }')
+    [ -n "$size" ] && set -- "$@" --window-size="$size" && log "window $size"
+fi
 # CHROMIUM_ARGS: more options for Chromium, from the settings (e.g. --disable-gpu).
 # auto (or empty): --disable-gpu-compositing for a ribbon (DSI) screen turned
 # sideways under Wayland. On a Pi 5 the DSI output is a device apart from the

@@ -214,7 +214,8 @@ NHE.register('live', function (mod) {
             })
             if (NHE.morph) pl.controls.forEach(function (c) { var x = split(c.id); NHE.morph.paint(panels[instance].control(c.id), x.instance, x.symbol) })
         })
-        var sr = stage[0].getBoundingClientRect()
+        // its zoomed size (CSS zoom), as shown: NHE.zoomedSize (components/controls)
+        var sr = NHE.zoomedSize ? NHE.zoomedSize(stage[0]) : stage[0].getBoundingClientRect()
         sizer.css({ width: Math.ceil(sr.width) + 'px', height: Math.ceil(sr.height) + 'px' })
         hint.update()
     }

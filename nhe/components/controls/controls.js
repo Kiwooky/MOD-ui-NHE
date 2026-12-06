@@ -719,6 +719,25 @@
     // sliver. Never below 1; upright and on a computer it's NHE.zoom()
     var DIALOG_H = 480
     NHE.dialogZoom = function () { return Math.max(1, Math.min(NHE.zoom(), window.innerHeight / DIALOG_H)) }
+    // A box with a CSS zoom of its own, as it shows on screen: { width, height }.
+    // Browsers since Chromium 128 (and Safari) include the box's zoom in
+    // getBoundingClientRect(); older Chromium leaves it out (Chromium 106 on
+    // a Pi 3's Raspbian 11 measured the settings stage at 3030 x 318 where
+    // it showed 4545 x 477, and its scroller cut it off at two thirds).
+    // Tested once with a probe.
+    var zoomInRect = null
+    NHE.zoomedSize = function (el) {
+        if (zoomInRect === null) {
+            var p = document.createElement('div')
+            p.style.cssText = 'position:absolute;left:-1000px;top:0;width:10px;height:10px;zoom:2;visibility:hidden'
+            document.body.appendChild(p)
+            zoomInRect = p.getBoundingClientRect().width > 15
+            document.body.removeChild(p)
+        }
+        var r = el.getBoundingClientRect()
+        var z = zoomInRect ? 1 : (parseFloat(getComputedStyle(el).zoom) || 1)
+        return { width: r.width * z, height: r.height * z }
+    }
     var apply = function () {
         document.documentElement.style.setProperty('--nhe-zoom', NHE.zoom())
         document.documentElement.style.setProperty('--nhe-dialog-zoom', NHE.dialogZoom())

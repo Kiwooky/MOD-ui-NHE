@@ -264,7 +264,8 @@ NHE.register('settings', function (mod) {
             onT3K: function (uri) { mod.fileT3K(instance, uri) },
         })
         // the sizer takes the scaled stage's size, so the scroller can reach all of it
-        var sr = st.stage[0].getBoundingClientRect()     // its zoomed size (CSS zoom), whatever offsetWidth means in this browser
+        // its zoomed size (CSS zoom), as shown, in old Chromium too: NHE.zoomedSize (components/controls)
+        var sr = NHE.zoomedSize ? NHE.zoomedSize(st.stage[0]) : st.stage[0].getBoundingClientRect()
         st.sizer.css({ width: Math.ceil(sr.width) + 'px', height: Math.ceil(sr.height) + 'px' })
         st.hint.update()
     }

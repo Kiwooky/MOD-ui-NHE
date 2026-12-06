@@ -44,6 +44,10 @@ html:not(.nhe-ready) body::before {
 
 /* the Pi's touch-screen kiosk (loader.js sets html.nhe-kiosk): no pointer */
 html.nhe-kiosk, html.nhe-kiosk * { cursor: none !important; }
+/* and no native scrollbars, as on a phone: on Linux Chromium draws classic
+   ones, with arrows, in MOD's lists as well as NHE's */
+html.nhe-kiosk * { scrollbar-width: none; }
+html.nhe-kiosk ::-webkit-scrollbar { display: none; }
 
 @keyframes nhe-boot-spin { to { transform: rotate(360deg); } }
 @keyframes nhe-boot-show { to { visibility: visible; } }
